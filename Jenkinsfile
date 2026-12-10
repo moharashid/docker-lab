@@ -6,7 +6,14 @@ pipeline {
     }
 
     stages {
-        stage('Checkout') {
+
+        stage('Debug'){
+            steps{
+                sh 'env | sort'
+            }
+        }
+
+                stage('Checkout') {
             steps {
                 sh 'ls -la'
             }
@@ -22,6 +29,14 @@ pipeline {
             steps {
                 sh "docker run --rm ${IMAGE} python -m py_compile app.py"
                 echo 'Syntax check passed'
+            }
+        }
+        stage('Approve deployment') {
+            options {
+                timeout(time: 30, unit: 'MINUTES')
+            }
+            steps {
+                input message: 'Deploy to production?', ok: 'Deploy'
             }
         }
 
